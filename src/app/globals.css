@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+/*
+  Nordstar Cargo design tokens.
+  Reference lock: Lightship (open-country engineering) leads; Waabi lends the
+  floating nav progress line and the "stable scene, advancing labels" chapter.
+  Navy is the ink. Red is reserved for conversion, focus and progress.
+*/
+@theme {
+  --color-canvas: #fcfcfd;
+  --color-porcelain: #f2f4f7;
+  --color-mist: #e9edf2;
+  --color-rule: #dde2e9;
+  --color-ink: #0b1b33;
+  --color-navy: #13294b;
+  --color-navy-700: #1c3762;
+  --color-steel: #5b6677;
+  --color-steel-400: #6b7585;
+  --color-red: #d61f2c;
+  --color-red-700: #b5141f;
+
+  --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+  --radius-media: 12px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--color-navy) var(--color-porcelain);
+    scrollbar-width: thin;
+    background: var(--color-canvas);
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-stretch: 100%;
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    caret-color: var(--color-red);
+  }
+
+  ::selection {
+    background: var(--color-red);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-red);
+    outline-offset: 3px;
+  }
+
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-porcelain);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-navy);
+    border-radius: 99px;
+    border: 2px solid var(--color-porcelain);
+  }
+}
+
+@layer components {
+  /* Wide display voice: Mona Sans stretched, regular weight, tight tracking. */
+  .display {
+    font-stretch: 112%;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Lightship's survey crosshair field, rebuilt as a fine registration mark. */
+  .crosshair-field {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M48 41v14M41 48h14' stroke='%2313294b' stroke-opacity='.14' stroke-width='.75'/%3E%3C/svg%3E");
+    background-size: 96px 96px;
+    background-position: center;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Hero entrance: pure CSS so it runs on first paint, before hydration. */
+@keyframes rise-in {
+  from {
+    transform: translateY(108%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hero-line-inner {
+  animation: rise-in 1.3s var(--ease-out-expo) both;
+}
+.hero-fade {
+  animation: fade-up 1.1s var(--ease-out-expo) both;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
