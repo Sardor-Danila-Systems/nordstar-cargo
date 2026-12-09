@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { FlagCheckeredIcon, MapPinIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
-import { HeroCanvas } from "./HeroCanvas";
+import { useRef, useState, type FormEvent } from "react";
+import { ArrowDownIcon, FlagCheckeredIcon, MapPinIcon } from "@phosphor-icons/react";
+import { HeroVideo } from "./HeroVideo";
 import { Button } from "@/components/site/Button";
 import { scrollToId, useLenis } from "@/components/site/SmoothScroll";
 import { sendPrefill } from "@/lib/quote";
@@ -65,21 +65,33 @@ function RouteBar() {
 
 export function Hero() {
   const lenis = useLenis();
-  const [paused, setPaused] = useState(false);
+  const section = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- media query is client-only
-    if (mq.matches) setPaused(true);
-  }, []);
+  // Skip past the pinned drive to the next section.
+  const skip = () => {
+    const el = section.current;
+    if (!el) return;
+    const end = el.offsetTop + el.offsetHeight - window.innerHeight + 2;
+    if (lenis) lenis.scrollTo(end, { duration: 2.2 });
+    else window.scrollTo({ top: end, behavior: "smooth" });
+  };
 
   return (
-    <section id="top" aria-labelledby="hero-title" className="p-2">
-      <div className="relative h-[calc(100svh-16px)] min-h-[640px] overflow-hidden rounded-[12px] bg-[linear-gradient(180deg,#86b3e4_0%,#bcd5ee_34%,#eee6d9_52%,#d2c79c_53%,#c4b98c_100%)]">
-        <HeroCanvas paused={paused} />
+    // The section is taller than the screen: while it scrolls, the card stays pinned and the truck drives.
+    <section ref={section} id="top" aria-labelledby="hero-title" className="relative h-[250svh] motion-reduce:h-auto">
+      <div className="sticky top-0 h-[100svh] min-h-[656px] p-2 motion-reduce:relative">
+      <div className="relative h-full overflow-hidden rounded-[12px] bg-[#d9d6cf]">
+        <HeroVideo trigger={section} />
 
-        {/* Soft sky wash keeps the headline crisp over any frame. */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-white/25 via-white/10 to-transparent" />
+        {/* Light wash over the upper frame keeps the headline and copy readable over the busy landscape. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-[70%]"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(246,247,248,0.78) 0%, rgba(246,247,248,0.62) 50%, rgba(246,247,248,0) 100%)",
+          }}
+        />
 
         {/*
           Lightship's split horizon promise, staggered: the first phrase holds the left edge,
@@ -121,14 +133,15 @@ export function Hero() {
           </div>
           <button
             type="button"
-            onClick={() => setPaused((p) => !p)}
-            aria-label={paused ? "Play the truck animation" : "Pause the truck animation"}
-            aria-pressed={paused}
-            className="grid size-12 shrink-0 place-items-center rounded-full bg-white/70 text-ink ring-1 ring-white/60 backdrop-blur-xl transition-colors hover:bg-white"
+            onClick={skip}
+            aria-label="Scroll down"
+            className="hero-fade grid size-12 shrink-0 place-items-center rounded-full bg-white/70 text-ink ring-1 ring-white/60 backdrop-blur-xl transition-colors hover:bg-white"
+            style={{ animationDelay: "900ms" }}
           >
-            {paused ? <PlayIcon size={18} weight="fill" /> : <PauseIcon size={18} weight="fill" />}
+            <ArrowDownIcon size={18} weight="bold" className="animate-bounce motion-reduce:animate-none" />
           </button>
         </div>
+      </div>
       </div>
     </section>
   );

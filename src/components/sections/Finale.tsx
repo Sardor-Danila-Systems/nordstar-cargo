@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef } from "react";
-import Image from "next/image";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -18,6 +17,23 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 export function Finale() {
   const lenis = useLenis();
   const scope = useRef<HTMLElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+
+  // Load and play only while the finale is on screen; reduced motion keeps the poster.
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !reduced) v.play().catch(() => {});
+        else v.pause();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
 
   useGSAP(
     () => {
@@ -46,13 +62,21 @@ export function Finale() {
       <div className="sticky top-0 h-[100svh] p-2 motion-reduce:relative">
         <div data-aperture className="relative h-full overflow-hidden rounded-[12px] bg-navy">
           <div data-aperture-img className="absolute inset-0">
-            <Image
-              src="/renders/finale-golden.jpg"
-              alt="A Nordstar box truck on an open highway at golden hour"
-              fill
-              sizes="100vw"
-              className="object-cover object-[60%_70%]"
-            />
+            {/* Tail of the hero shot (Mixkit #45488, Nordstar livery composited), warm evening grade. */}
+            <video
+              ref={video}
+              aria-hidden
+              muted
+              loop
+              playsInline
+              preload="none"
+              poster="/video/finale-poster.jpg"
+              className="absolute inset-0 h-full w-full object-cover object-[55%_70%]"
+            >
+              <source src="/video/finale-1280.mp4" type="video/mp4" media="(max-width: 767px)" />
+              <source src="/video/finale-1920-av1.mp4" type='video/mp4; codecs="av01.0.08M.10"' />
+              <source src="/video/finale-1920.mp4" type="video/mp4" />
+            </video>
           </div>
           <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-ink/55 via-ink/10 to-ink/45" />
 
